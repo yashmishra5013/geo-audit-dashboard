@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+data/*
+!data/.gitkeep
+uploads/photos/*
+!uploads/photos/.gitkeep
+uploads/bills/
+backups/
+.pytest_cache/
+.env
+
+.venv/
+share.txt
+.ruff_cache/
+.coverage

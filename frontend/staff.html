@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff and action log</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"mix"}catch(e){document.documentElement.dataset.theme="mix"}</script>
+<link rel="stylesheet" href="/css/app.css">
+<style>main form.f{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end;border-style:solid}
+section{margin-bottom:20px}tbody tr{cursor:default}table{min-width:560px}</style></head>
+<body>
+<header><div class="bar"><img class="logo" src="/favicon.svg" alt="">
+<h1>Panchayat Fund &amp; Infrastructure Audit<small>Staff accounts and action log / स्टाफ और कार्य लॉग</small></h1>
+<a class="btn" href="/">← Dashboard</a></div></header>
+<main>
+<div id="gate" class="panel empty" hidden><p id="why"></p><a class="btn" href="/">Dashboard पर Log in करें</a></div>
+<section id="staffBox" class="panel" hidden><h2>Staff / स्टाफ</h2>
+<form id="f" class="f">
+<label>Phone / फ़ोन<input name="phone" pattern="\d{10}" maxlength="10" inputmode="numeric" required></label>
+<label>Name / नाम<input name="name" minlength="2" required></label>
+<label>Role / भूमिका<select name="role"><option value="engineer">Engineer</option><option value="admin">Admin</option></select></label>
+<label>Panchayat / पंचायत<select name="panchayat_id" required></select></label>
+<label>Status / स्थिति<select name="active"><option value="1">Active</option><option value="">Off</option></select></label>
+<label>Password / पासवर्ड<input name="password" type="password" minlength="8" maxlength="64" autocomplete="new-password" placeholder="8+ (खाली = पुराना)"></label>
+<button class="btn">Save / सहेजें</button></form>
+<p id="msg" class="hint" role="status"></p>
+<div class="tbl"><table><thead><tr><th>Name</th><th>Phone</th><th>Role</th><th>Panchayat</th><th>Status</th><th>Password</th></tr></thead><tbody id="staff"></tbody></table></div></section>
+<section id="logBox" class="panel" hidden><h2>Action log / कार्य लॉग</h2>
+<div class="tbl"><table><thead><tr><th>Time</th><th>Phone</th><th>Role</th><th>Action</th><th>Result</th></tr></thead><tbody id="log"></tbody></table></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let token="";try{token=localStorage.getItem("token")||""}catch(e){}
+const api=async(u,b)=>{const r=await fetch("/api/"+u,{headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},...(b&&{method:"POST",body:JSON.stringify(b)})});
+if(!r.ok)throw Error((await r.json()).detail);return r.json()};
+const pill=(ok,text)=>{const s=document.createElement("span");s.className="pill "+(ok?"green":"red");s.textContent=text;return s};
+const fill=(id,rows)=>{const tr=cells=>{const t=document.createElement("tr");t.append(...cells.map(v=>{const d=document.createElement("td");d.append(v??"");return d}));return t};
+$(id).replaceChildren(...(rows.length?rows.map(tr):[tr(["—"])]))};
+const log=async()=>fill("#log",(await api("admin-log")).map(x=>[new Date(x.ts*1000).toLocaleString(),(x.name?x.name+" · ":"")+x.actor,x.role,x.method+" "+x.path,pill(x.status<400,x.status<400?"OK":"Refused")]));
+const staff=async()=>fill("#staff",(await api("staff")).map(x=>[x.name,x.phone,x.role,x.panchayat,pill(x.active,x.active?"Active":"Off"),x.has_password?"✓":"—"]));
+(async()=>{
+try{await log();$("#logBox").hidden=false}
+catch(e){$("#why").textContent="यह पेज सिर्फ़ admin के लिए है। पहले admin number से Log in करें। (Admin login required.)";$("#gate").hidden=false;return}
+try{await staff();for(const p of await api("panchayats"))$("[name=panchayat_id]").add(new Option(p.name,p.id));$("#staffBox").hidden=false}catch(e){}
+})();
+$("#f").onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.panchayat_id=+d.panchayat_id;d.active=!!d.active;
+try{await api("staff",d);$("#msg").textContent="Saved / सहेजा गया";e.target.reset();await staff();await log()}catch(x){$("#msg").textContent="Error: "+x.message}};
+</script>
+</body></html>

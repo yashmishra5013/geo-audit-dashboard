@@ -1,0 +1,67 @@
+# Public server: PostgreSQL + app + daily backup, and HTTPS with `--profile https`. See docs/DEPLOY.md.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: audit
+      POSTGRES_USER: audit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env (letters and numbers only)}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "audit", "-d", "audit"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app: &app
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: postgresql://audit:${POSTGRES_PASSWORD}@db:5432/audit
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env}
+      STAFF_CODE: ${STAFF_CODE:?set STAFF_CODE in .env (8+ characters)}
+      DEMO_MODE: ${DEMO_MODE:-1}
+      SEED_DEMO: ${SEED_DEMO:-1}
+      BASE_URL: ${BASE_URL:-}
+      ADMIN_PHONES: ${ADMIN_PHONES:-}
+      ENGINEER_PHONES: ${ENGINEER_PHONES:-}
+      SMS_WEBHOOK_URL: ${SMS_WEBHOOK_URL:-}
+      FORWARDED_ALLOW_IPS: "*"  # the port is only reachable locally or through the proxy below
+    volumes:
+      - audit-uploads:/app/uploads
+      - audit-backups:/app/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backup:
+    <<: *app
+    ports: []
+    healthcheck:
+      disable: true
+    command: sh -c 'while true; do python backup.py; find backups -name "*.zip" -mtime +14 -delete; sleep 86400; done'
+    depends_on:
+      app:
+        condition: service_healthy
+
+  https:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to app:8000
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  audit-uploads:
+  audit-backups:
+  caddy-data:

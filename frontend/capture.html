@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field camera</title><meta name="theme-color" content="#0a1730">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"mix"}catch(e){document.documentElement.dataset.theme="mix"}</script>
+<link rel="stylesheet" href="/css/app.css">
+<style>main{max-width:640px}.panel{margin-bottom:14px}.stack{display:grid;gap:10px}
+.stack select,.stack input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+video,#shot{width:100%;border-radius:12px;background:#000}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.item img{width:64px;height:48px;object-fit:cover;border-radius:6px}</style></head>
+<body>
+<header><div class="bar"><img class="logo" src="/favicon.svg" alt="">
+<h1>Field camera<small>Site photo, offline भी / ऑफ़लाइन भी</small></h1>
+<a class="btn" href="/">← Dashboard</a></div></header>
+<main>
+<p id="status" class="panel" role="status"></p>
+<section id="form" class="panel stack" hidden>
+<label>Project / काम<select id="project"></select></label>
+<video id="video" autoplay playsinline muted hidden></video><img id="shot" alt="Captured photo" hidden>
+<div class="row"><button class="btn" id="open">Camera खोलें</button><button class="btn" id="snap" hidden>Photo लें</button>
+<label class="btn alt">Phone camera / file<input id="file" type="file" accept="image/jpeg,image/png" capture="environment" hidden></label></div>
+<label>Progress % / काम कितना हुआ<input id="progress" type="number" min="0" max="100" inputmode="numeric"></label>
+<p id="gps" class="hint">Location: —</p>
+<button class="btn" id="save">Save photo / सहेजें</button>
+<p id="msg" class="hint" role="status"></p>
+</section>
+<section class="panel"><div class="row"><h2 style="flex:1">Upload queue (<span id="count">0</span>)</h2><button class="btn alt" id="sync">अभी भेजें</button></div><div id="queue"></div></section>
+</main>
+<script src="/js/capture.js"></script>
+</body></html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panchayat Audit Dashboard</title>
+<meta name="description" content="Transparent civic monitoring: sanctioned budgets linked with geo-tagged, time-stamped photos and citizen audits.">
+<meta name="theme-color" content="#0a1730">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"mix"}catch(e){document.documentElement.dataset.theme="mix"}</script>
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb64d"/><stop offset="1" stop-color="#f08a00"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lg)"/><path d="M20 8c-5 0-9 3.800-9 8.700 0 6.300 9 14.300 9 14.300s9-8 9-14.300C29 11.800 25 8 20 8z" fill="#1a1100"/><path d="M15.500 17l3.200 3.200 5.800-6" fill="none" stroke="#ffb64d" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1><span data-i="title"></span><small data-i="sub"></small></h1>
+    <div class="seg" role="group" aria-label="Theme"><button data-theme-set="light" data-i="th_light"></button><button data-theme-set="mix" data-i="th_mix"></button><button data-theme-set="dark" data-i="th_dark"></button></div>
+    <select id="panSel" class="hdsel" aria-label="Panchayat"></select>
+    <button id="bell" hidden aria-label="Notifications">🔔<span id="bellN" class="badge" hidden></span></button>
+    <span id="userBox"></span>
+    <button id="loginBtn" data-i="login"></button>
+    <button id="langBtn">हिंदी</button>
+  </div>
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-tab="dash" data-i="t_dash"></button>
+    <button role="tab" data-tab="alerts" data-i="t_alerts"></button>
+    <button role="tab" data-tab="contractors" data-i="t_contractors"></button>
+    <button role="tab" data-tab="trends" data-i="t_trends"></button>
+    <button role="tab" data-tab="pans" data-i="t_pans"></button>
+    <button role="tab" data-tab="track" data-i="t_track"></button>
+    <button role="tab" data-tab="ledger" data-i="t_ledger"></button>
+    <span class="navlinks"><a class="hdlink" href="/capture.html">📷 Field</a><a class="hdlink" href="/staff.html">Staff / स्टाफ</a></span>
+  </nav>
+</header>
+
+<main>
+<div id="verBanner" class="panel" role="alert" hidden style="border-color:var(--red);background:var(--rbg);color:var(--ink);margin-bottom:16px;font-weight:600"></div>
+<section id="v-dash">
+  <div class="strip" id="kpis"></div>
+  <div class="grid">
+    <div class="panel"><div class="mapbar"><h2 data-i="map_h"></h2><div class="seg2" role="group" aria-label="Map type"><button data-base="street" data-i="base_street"></button><button data-base="sat" data-i="base_sat"></button></div></div><div id="map"></div><p class="hint" data-i="map_hint"></p><p class="hint" id="mapNote" hidden data-i="map_off"></p></div>
+    <div class="panel charts"><h2 data-i="ch_status"></h2><canvas id="cStatus"></canvas><h2 style="margin-top:14px" data-i="ch_scheme"></h2><canvas id="cScheme"></canvas></div>
+  </div>
+  <div class="tools">
+    <input id="search" type="search" data-ph="search" aria-label="search">
+    <select id="fStatus" aria-label="status"><option value="" data-i="all"></option><option value="red" data-i="s_red"></option><option value="yellow" data-i="s_yellow"></option><option value="green" data-i="s_green"></option></select>
+    <a class="btn alt" id="lnkCsv" href="/api/export.csv" data-i="export" style="text-decoration:none"></a>
+    <a class="btn alt" id="lnkRep" href="/api/report.pdf" target="_blank" rel="noopener" data-i="rep_all" style="text-decoration:none"></a>
+    <button class="btn" id="importBtn" hidden data-i="imp_btn"></button>
+  </div>
+  <div class="tbl"><table><thead><tr>
+    <th data-i="c_project"></th><th data-i="c_scheme"></th><th class="n" data-i="c_sanc"></th><th data-i="c_spent"></th><th data-i="c_prog"></th><th data-i="c_status"></th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+</section>
+<section id="v-alerts" hidden><div class="tbl" id="alertList"></div></section>
+<section id="v-contractors" hidden><div class="tbl" id="contractorList"></div></section>
+<section id="v-trends" hidden class="trends">
+  <div class="grid"><div class="panel"><h2 data-i="tr_money"></h2><canvas id="cMoney"></canvas></div><div class="panel"><h2 data-i="tr_act"></h2><canvas id="cAct"></canvas></div></div>
+  <h2 style="margin:22px 0 10px;font-size:15px" data-i="dl_h"></h2><div class="strip" id="delayKpis"></div><div class="tbl" id="delayList" style="margin-top:12px"></div>
+</section>
+<section id="v-pans" hidden>
+  <p class="hint" data-i="pn_hint"></p><div class="tbl" id="panList"></div>
+  <form class="f" id="panForm" hidden style="max-width:680px;margin-top:16px"><b id="panFormH"></b><input type="hidden" name="id">
+    <div class="row2"><label><span data-i="pn_name"></span><input name="name" required minlength="2" maxlength="120"></label><label><span data-i="pn_block"></span><input name="block" maxlength="80"></label>
+    <label><span data-i="pn_district"></span><input name="district" maxlength="80"></label><label><span data-i="pn_state"></span><input name="state" maxlength="80"></label></div>
+    <label><span data-i="pn_email"></span><input name="notify_email" maxlength="300"></label>
+    <div style="display:flex;gap:8px"><button class="btn" data-i="pn_save"></button><button type="button" class="btn alt" id="panCancel" data-i="pn_cancel"></button></div></form>
+  <button class="btn" id="panAdd" hidden style="margin-top:14px" data-i="pn_add_h"></button>
+</section>
+<section id="v-track" hidden>
+  <div class="panel" style="max-width:680px">
+    <h2 data-i="tr_h"></h2><p class="hint" data-i="tr_help"></p>
+    <form id="trackForm" style="display:flex;gap:10px;flex-wrap:wrap">
+      <input id="trackRef" placeholder="C-000123" aria-label="Complaint reference" autocomplete="off" style="flex:1 1 200px;border:1px solid var(--line);border-radius:999px;padding:9px 16px">
+      <button class="btn" data-i="tr_btn"></button>
+    </form>
+    <div id="trackOut" role="status" aria-live="polite" style="margin-top:14px"></div>
+  </div>
+</section>
+<section id="v-ledger" hidden>
+  <div class="panel" style="margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" id="verifyBtn" data-i="verify"></button><span id="verifyOut" class="hint" aria-live="polite"></span></div>
+  <div class="tbl" id="ledgerList"></div>
+</section>
+</main>
+
+<dialog id="pd"></dialog>
+<dialog id="nd"><div class="dh"><h2 data-i="nf_h"></h2><button class="x" data-close aria-label="close">✕</button></div><div class="db"><div id="nfTools" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div><div id="nfList"></div></div></dialog>
+<dialog id="imd">
+  <div class="dh"><h2 data-i="imp_h"></h2><button class="x" data-close aria-label="close">✕</button></div>
+  <form class="db" id="impForm">
+    <p class="hint" data-i="imp_help"></p>
+    <a class="btn alt" href="/api/import-template.csv" data-i="imp_tpl" style="text-decoration:none;justify-self:start"></a>
+    <label class="hint"><span data-i="imp_file"></span><input type="file" name="file" accept=".csv,text/csv" required style="width:100%;padding:8px;border:1px solid var(--line);border-radius:6px"></label>
+    <button class="btn" data-i="imp_go"></button>
+    <div id="impOut" role="status" aria-live="polite"></div>
+  </form>
+</dialog>
+<dialog id="ld">
+  <div class="dh"><h2 data-i="login"></h2><button class="x" data-close aria-label="close">✕</button></div>
+  <form class="db" id="loginForm">
+    <label class="hint"><span data-i="phone"></span><input name="phone" inputmode="numeric" maxlength="10" required style="width:100%;padding:8px;border:1px solid var(--line);border-radius:6px"></label>
+    <button type="button" class="btn alt" id="otpBtn" data-i="send_otp"></button>
+    <label class="hint" id="otpRow" hidden><span data-i="otp"></span><input name="otp" type="password" maxlength="64" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:6px"></label>
+    <button class="btn" id="verBtn" hidden data-i="verify_otp"></button>
+    <p class="hint" data-i="demo_users"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn alt" data-demo="9000000001">Admin</button><button type="button" class="btn alt" data-demo="9000000002">Engineer</button><button type="button" class="btn alt" data-demo="9000000003">Citizen</button></div>
+  </form>
+</dialog>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="/vendor/leaflet.js"></script>
+<script src="/vendor/chart.umd.js"></script>
+<script src="/js/app.js"></script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js")</script>
+<script src="/js/helpbot.js"></script></body>
+</html>
