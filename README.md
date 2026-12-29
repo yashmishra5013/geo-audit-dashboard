@@ -9,16 +9,15 @@ the site, pictures reused from other projects, claimed progress that the picture
 reports. Every project gets an explainable risk score, every change goes into a tamper-evident ledger, and a QR code on the site
 board opens the project so anyone can verify or complain on the spot.
 
-| | |
-|---|---|
-| ![Dashboard](docs/screenshots/01_dashboard_mix.png) | ![Before and after](docs/screenshots/08_before_after.png) |
-| Dashboard (Mix theme; Light and Dark too) | **Before / after** with automatic change detection |
-| ![Contractors](docs/screenshots/09_contractor_scorecard.png) | ![Complaint tracking](docs/screenshots/10_complaint_tracking.png) |
-| **Contractor scorecard** | **Complaint tracking** by reference number |
-| ![PDF report](docs/screenshots/07_pdf_report.png) | ![Mobile](docs/screenshots/06_mobile.png) |
-| One-page PDF audit report with QR code | Phone friendly, Hindi and English |
+![dashboard](docs/screenshots/dashboard.png)
 
-More: [Project detail](docs/screenshots/04_project_detail.png) · [Dark](docs/screenshots/02_dashboard_dark.png) · [Light](docs/screenshots/03_dashboard_light.png) · [Risk alerts](docs/screenshots/05_risk_alerts.png)
+![project](docs/screenshots/project.png)
+
+![stages](docs/screenshots/stages.png)
+
+![field](docs/screenshots/field.png)
+
+![chatbot](docs/screenshots/chatbot.png)
 
 ## What makes it different
 - **Fraud checks, not just a dashboard.** Geofence on photo GPS, capture time read from the photo, **perceptual-hash detection of re-used pictures** (survives resizing and recompression) and **before/after change detection** that flags "progress +20 points but the site looks the same".
